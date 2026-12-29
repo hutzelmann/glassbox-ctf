@@ -24,6 +24,11 @@ RUN curl -L https://github.com/vimeo/psalm/releases/latest/download/psalm.phar \
     && mkdir -p /var/cache/psalm \
     && chown www-data:www-data /var/cache/psalm
 
+# Psalm needs mbstring, which the PHP image has built in up to 8.5 but no longer in 8.6.
+RUN php -m | grep -qx mbstring \
+    || (apt-get update && apt-get install -y --no-install-recommends libonig-dev \
+        && docker-php-ext-install mbstring && rm -rf /var/lib/apt/lists/*)
+
 COPY --from=build /build/codemirror-bundle.js /var/www/html/codemirror-bundle.js
 COPY --from=build /build/codemirror-php-view.js /var/www/html/codemirror-php-view.js
 COPY --from=build /build/codemirror-html-edit.js /var/www/html/codemirror-html-edit.js
