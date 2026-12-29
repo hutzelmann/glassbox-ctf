@@ -1,0 +1,36 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    # the second entry is for the composite actions
+    directories: ['/', '/.github/actions/*']
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      actions:
+        patterns: ['*']
+
+  # The editor bundles. Packages pinned to "*" have nothing to update.
+  - package-ecosystem: npm
+    directories: [/platform/php/editor, /platform/native/editor]
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      editors:
+        patterns: ['*']
+        update-types: [minor, patch]
+
+  # The only base image with a version in its tag.
+  - package-ecosystem: docker
+    directory: /platform/harness
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      images:
+        patterns: ['*']
+        update-types: [minor, patch]
