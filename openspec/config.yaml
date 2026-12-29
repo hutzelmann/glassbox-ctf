@@ -5,8 +5,11 @@ context: |
   (SQL injection, XSS) and binary exploitation (stack overflow: ret2win,
   ret2libc), plus intro containers. Educational / defensive: textbook bugs,
   fictional flags, fully offline containers. tests/run.sh builds
-  all images and uses every page with normal input (no exploits); solving a
-  challenge is checked by hand in a browser.
+  all images, uses every page with normal input (no exploits), and proves
+  every documented solution (test_solution.py): the attack from solution.md
+  reaches its documented goal, the documented fix saved through the Fix editor
+  stops the same attack, and normal use still works after it. A challenge
+  that documents an attack without test_solution.py fails the run.
   Local dev uses podman; CI uses docker buildx and publishes amd64 and arm64
   images to ghcr.io/<owner>/glassbox-ctf-<name> on every push to main.
 
