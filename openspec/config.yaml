@@ -1,20 +1,23 @@
 schema: spec-driven
 
 context: |
-  glassbox-ctf: self-contained, Dockerized web-security teaching challenges
-  (SQL injection, XSS today; scope will grow to other domains, e.g. binary).
-  Educational / defensive: textbook OWASP-class bugs, fictional flags, fully
-  offline containers. No test suite; a challenge is exercised by building its
-  container and clicking through it in a browser. Local dev uses podman; CI uses
-  docker buildx and publishes to ghcr.io/<owner>/glassbox-ctf-<name>.
+  glassbox-ctf: self-contained, Dockerized security teaching challenges: web
+  (SQL injection, XSS) and binary exploitation (stack overflow: ret2win,
+  ret2libc), plus intro containers. Educational / defensive: textbook bugs,
+  fictional flags, fully offline containers. No test suite; a challenge is
+  exercised by building its container and clicking through it in a browser.
+  Local dev uses podman; CI uses docker buildx and publishes amd64 and arm64
+  images to ghcr.io/<owner>/glassbox-ctf-<name> on every push to main.
 
   Two learner mechanisms drive the design:
   - the critical.<ext> pattern: the single vulnerable snippet lives in
-    critical.php (snapshotted to critical.orig.php at build), require'd by a page;
-    an in-browser CodeMirror editor (fix.php) saves it back so the learner patches
-    the real running code.
-  - the ?debug=1 switch: sticky toggle exposing server internals (exact SQL,
-    returned rows, admin's rendered page, JS errors).
+    critical.php (web, require'd by a page) or critical.c (binary, #include'd by
+    main.c), snapshotted to critical.orig.<ext> at build. An in-browser
+    CodeMirror editor (fix.php) saves it back, rebuilding compiled targets, so
+    the learner patches the real running code.
+  - the debug dial: sticky ?debug=<n> with three cumulative levels, 0 Challenge
+    (as shipped), 1 Hints (how your own attempt failed), 2 Debug (what the
+    target is doing).
 
   AGENTS.md is the single source of truth for repository conventions.
 
