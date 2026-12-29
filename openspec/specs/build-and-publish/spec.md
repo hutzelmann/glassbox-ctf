@@ -4,7 +4,9 @@
 Defines how CI discovers, builds, and publishes images so that adding a challenge
 requires no edit to the pipeline and the base-image chain is always built in the
 right order.
+
 ## Requirements
+
 ### Requirement: Challenges are auto-discovered
 
 CI SHALL discover challenges by scanning the `challenges/` tree for `Dockerfile`s
@@ -73,3 +75,14 @@ its family image provides, rather than restricting the image's platforms.
   restricts its platforms (the binary rungs keep their binary single-arch via
   `nbuild --arch` and run it under `qemu-user` on the non-matching host instead)
 
+### Requirement: Pull requests build every image without publishing
+
+CI SHALL build the `platform/` images and every discovered challenge for each pull
+request, using the pull request's own base images rather than the published ones. It
+SHALL run the native family self-test, SHALL NOT push any image and SHALL NOT need a
+secret. The pull request build MAY be limited to `linux/amd64`.
+
+#### Scenario: A platform change breaks a challenge
+
+- **WHEN** a pull request changes `platform/` so that a challenge no longer builds
+- **THEN** the check fails before anything reaches `main`
