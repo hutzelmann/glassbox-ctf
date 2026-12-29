@@ -31,5 +31,4 @@
   checkout, one challenge at a time
 - [x] 3.2 A broken attack and a broken fix each make the run fail, then both
   are reverted
-- [ ] 3.3 `tests/run.sh` passes end to end (all images rebuilt, all tests):
-  50 tests, everything green except the sqli-insert defect
+- [x] 3.3 `tests/run.sh` passes end to end (all images rebuilt, all tests)
