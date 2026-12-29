@@ -4,8 +4,9 @@ context: |
   glassbox-ctf: self-contained, Dockerized security teaching challenges: web
   (SQL injection, XSS) and binary exploitation (stack overflow: ret2win,
   ret2libc), plus intro containers. Educational / defensive: textbook bugs,
-  fictional flags, fully offline containers. No test suite; a challenge is
-  exercised by building its container and clicking through it in a browser.
+  fictional flags, fully offline containers. tests/run.sh builds
+  all images and uses every page with normal input (no exploits); solving a
+  challenge is checked by hand in a browser.
   Local dev uses podman; CI uses docker buildx and publishes amd64 and arm64
   images to ghcr.io/<owner>/glassbox-ctf-<name> on every push to main.
 
