@@ -1,4 +1,6 @@
-"""Page checks that all challenges share: normal input only, no exploits. See README.md."""
+"""The page checks that all challenges share, normal input only, no exploits,
+and the page helpers their solution tests build on (tests/solution.py).
+See README.md."""
 import html
 import json
 import re
@@ -11,13 +13,12 @@ PAGE_MESSAGE = re.compile(rf"<b>{KINDS}</b>:.*")
 LOG_MESSAGE = re.compile(rf".*(?:PHP {KINDS}:|exit signal).*")
 
 
-class WebChallenge(Challenge):
-    """Set `pages`: every page of the challenge with a text it must show."""
+class PageChecks(Challenge):
+    """The page helpers of a challenge, with no test methods of their own:
+    WebChallenge below runs the page checks on them, tests/solution.py runs the
+    checks of a documented solution on them."""
 
     critical = "critical.php"
-    comment = "<!-- edited -->"
-    syntax_error = "<?php\n$x = ;\n"
-    undefined_function = "<?php\n\nnot_defined_anywhere();\n"
 
     @classmethod
     def tearDownClass(cls):
@@ -52,6 +53,17 @@ class WebChallenge(Challenge):
         self.assertIn("codemirror-bundle.js", text)
         return html.unescape(re.search(r'<textarea name="content"[^>]*>(.*?)</textarea>', text, re.S)[1])
 
+    def fix_fields(self):
+        return {}
+
+
+class WebChallenge(PageChecks):
+    """Set `pages`: every page of the challenge with a text it must show."""
+
+    comment = "<!-- edited -->"
+    syntax_error = "<?php\n$x = ;\n"
+    undefined_function = "<?php\n\nnot_defined_anywhere();\n"
+
     def test_pages_load_at_every_debug_level(self):
         files = {file.name for file in self.folder.glob("*.php")}
         self.assertEqual(files - {"critical.php", "glassbox.php"}, set(self.pages),
@@ -83,9 +95,6 @@ class WebChallenge(Challenge):
         self.page("index.php")
         self.shows("Original code restored.", "fix.php", {"restore": "Restore Original"})
         self.assertEqual(self.editor(), shipped)
-
-    def fix_fields(self):
-        return {}
 
     def test_lint(self):
         self.assertEqual(self.lint(self.shipped(self.critical)), [])
