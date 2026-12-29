@@ -48,6 +48,11 @@ def main():
         files += sorted(folder.glob("test_*.py"))
         if not (folder / "test_pages.py").exists():
             problems.append(f"{folder.relative_to(ROOT)} has no test_pages.py")
+        # A critical snippet means solution.md documents an attack (for hello,
+        # a flag to find), so its documented solution needs a test.
+        critical = any(file for file in folder.glob("critical.*") if ".orig." not in file.name)
+        if critical and not (folder / "test_solution.py").exists():
+            problems.append(f"{folder.relative_to(ROOT)} has no test_solution.py")
 
     modules = [load(file) for file in files]
     suite = unittest.TestSuite(map(unittest.defaultTestLoader.loadTestsFromModule, modules))
