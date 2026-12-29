@@ -115,14 +115,21 @@ password you chose.
 ## The fix
 
 Separate code from data with a prepared statement, exactly as the login path
-already does, so the username can never be parsed as SQL. Open the **Fix**
-editor and replace the body of `critical.php`:
+already does, so the username can never be parsed as SQL. Keep the `try/catch`
+of the shipped code around the call: a failed INSERT (a duplicate name, a
+value too long for the column) throws in PHP 8, and the page's own error
+banners expect `$insertOk = false`, not an uncaught exception. Open the
+**Fix** editor and replace the body of `critical.php`:
 
 ```php
 <?php
 $stmt = $db->prepare("INSERT INTO `users` (username, password) VALUES (?, ?)");
 $stmt->bind_param("ss", $regUser, $regPassHash);
-$insertOk = $stmt->execute();
+try {
+  $insertOk = $stmt->execute();
+} catch(Exception $e) {
+  $insertOk = false;
+}
 ?>
 ```
 

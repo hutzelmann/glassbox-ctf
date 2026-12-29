@@ -11,11 +11,16 @@ from container import engine
 from solution import Solution
 
 
-# solution.md, "The fix": a prepared statement instead of interpolation.
+# solution.md, "The fix": a prepared statement instead of interpolation, with
+# the try/catch of the shipped code so a failed INSERT shows the app's banner.
 FIX = """<?php
 $stmt = $db->prepare("INSERT INTO `users` (username, password) VALUES (?, ?)");
 $stmt->bind_param("ss", $regUser, $regPassHash);
-$insertOk = $stmt->execute();
+try {
+  $insertOk = $stmt->execute();
+} catch(Exception $e) {
+  $insertOk = false;
+}
 ?>
 """
 
