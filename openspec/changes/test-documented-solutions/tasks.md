@@ -28,7 +28,9 @@
 ## 3. Verify
 
 - [ ] 3.1 Each challenge's solution test passes on an image built from this
-  checkout, one challenge at a time
-- [ ] 3.2 A broken attack and a broken fix each make the run fail, then both
+  checkout, one challenge at a time (all but sqli-insert pass; its failure is
+  the defect in its documented fix, awaiting the owner's decision)
+- [x] 3.2 A broken attack and a broken fix each make the run fail, then both
   are reverted
-- [ ] 3.3 `tests/run.sh` passes end to end (all images rebuilt, all tests)
+- [x] 3.3 `tests/run.sh` passes end to end (all images rebuilt, all tests):
+  50 tests, everything green except the sqli-insert defect
