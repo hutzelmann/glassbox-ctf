@@ -1,0 +1,41 @@
+name: Check
+on: [pull_request]
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  images:
+    name: All images build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PREFIX: glassbox
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Plain `docker build`, amd64 only, nothing pushed. The images are tagged locally, so
+      # every image below builds on this commit's platform/, not on the published :latest.
+      - name: Platform chain
+        run: |
+          docker build -t "$PREFIX-harness" platform/harness
+          for family in php native; do
+            docker build -t "$PREFIX-$family" --build-arg BASE_IMAGE="$PREFIX-harness" "platform/$family"
+          done
+      # the Psalm download is unpinned, and a broken one would still build
+      - name: Psalm starts
+        run: docker run --rm "$PREFIX-php" psalm --version
+      - name: Native self-test
+        run: docker run --rm -v "$PWD/platform/native:/src:ro" "$PREFIX-native" bash /src/selftest.sh
+      - name: Challenges
+        run: |
+          for dockerfile in challenges/*/*/Dockerfile; do
+            dir=$(dirname "$dockerfile")
+            family=$(sed -n 's/^ARG BASE_IMAGE=glassbox-//p' "$dockerfile")
+            echo "::group::$dir"
+            docker build -t "$PREFIX-challenge-$(basename "$dir")" \
+              ${family:+--build-arg BASE_IMAGE="$PREFIX-$family"} "$dir"
+            echo "::endgroup::"
+          done
